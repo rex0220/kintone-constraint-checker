@@ -227,8 +227,8 @@
         }
       }
 
-      // 文字数制限チェック（リッチテキストには文字数制限の設定項目自体が無いため対象外）
-      if (fieldType === 'SINGLE_LINE_TEXT' || fieldType === 'MULTI_LINE_TEXT') {
+      // 文字数制限チェック（文字数制限の設定項目があるのは文字列1行のみ。複数行・リッチテキストには設定項目自体が無い）
+      if (fieldType === 'SINGLE_LINE_TEXT') {
         const textLength = String(fieldValue).length;
         if (fieldSetting.minLength !== undefined && fieldSetting.minLength !== '' && textLength < Number(fieldSetting.minLength)) {
           errorResults.push({ recordNo, label, errMsg: T.errBelowMinLen(fieldSetting.minLength), current: T.charCount(textLength) });

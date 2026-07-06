@@ -67,7 +67,8 @@ Chrome ウェブストアには公開していないため、デベロッパー�
 
 ## 開発メモ
 
-- 対象フィールドタイプ: `NUMBER`(上下限)、`SINGLE_LINE_TEXT` / `MULTI_LINE_TEXT` / `RICH_TEXT`(文字数)、全タイプ(必須)
+- 対象フィールドタイプ: `NUMBER`(上下限)、`SINGLE_LINE_TEXT`(文字数)、全タイプ(必須)
+- `MULTI_LINE_TEXT` / `RICH_TEXT` には kintone 側に文字数制限の設定項目が無いため、文字数チェックの対象外です
 - 空値のフィールドは必須チェックのみ行い、数値・文字数チェックはスキップします(kintone 本体の挙動に準拠)
 
 ---
