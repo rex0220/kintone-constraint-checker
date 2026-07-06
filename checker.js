@@ -7,6 +7,9 @@
  * ダイアログに表示（先頭50件）、全件は CSV でダウンロードできる。
  */
 (async () => {
+  // 二重起動ガード: チェック実行中に拡張アイコンが再クリックされても並走させない
+  if (window.__rayConstraintCheckerRunning) return;
+
   if (typeof kintone === 'undefined' || !kintone.app || !kintone.app.getId()) {
     alert('🦊 レイ: kintoneのアプリ画面（一覧や詳細など）で実行してくださいね！\n🦊 Ray: Please run this on a kintone app screen (record list, record details, etc.)!');
     return;
@@ -76,9 +79,11 @@
   const appId = kintone.app.getId();
   const overlayId = 'ray-custom-overlay';
 
-  // 前回実行時のモーダルが残っていれば除去
+  // 前回実行時のモーダルやローディングが残っていれば除去
   const oldOverlay = document.getElementById(overlayId);
   if (oldOverlay) oldOverlay.remove();
+  const oldLoading = document.getElementById('ray-custom-loading');
+  if (oldLoading) oldLoading.remove();
 
   // 汎用モーダル作成関数（extraButton: {label, onClick} を渡すと閉じない追加ボタンを左側に表示）
   const showModal = (title, message, isConfirm = false, extraButton = null) => {
@@ -141,6 +146,8 @@
   const isConfirmed = await showModal(T.confirmTitle, T.confirmMsg(appId), true);
 
   if (!isConfirmed) return;
+
+  window.__rayConstraintCheckerRunning = true;
 
   // 2. ローディング表示
   const loadingEl = document.createElement('div');
@@ -220,8 +227,8 @@
         }
       }
 
-      // 文字数制限チェック
-      if (fieldType === 'SINGLE_LINE_TEXT' || fieldType === 'MULTI_LINE_TEXT' || fieldType === 'RICH_TEXT') {
+      // 文字数制限チェック（リッチテキストには文字数制限の設定項目自体が無いため対象外）
+      if (fieldType === 'SINGLE_LINE_TEXT' || fieldType === 'MULTI_LINE_TEXT') {
         const textLength = String(fieldValue).length;
         if (fieldSetting.minLength !== undefined && fieldSetting.minLength !== '' && textLength < Number(fieldSetting.minLength)) {
           errorResults.push({ recordNo, label, errMsg: T.errBelowMinLen(fieldSetting.minLength), current: T.charCount(textLength) });
@@ -313,10 +320,13 @@
     };
 
     // 7. 最終結果の表示（エラーがある場合はCSVダウンロードボタン付き）
+    // 結果モーダル表示中の再実行は許可するため、表示前にガードを解除する
+    window.__rayConstraintCheckerRunning = false;
     const csvButton = errorResults.length > 0 ? { label: T.btnCsv, onClick: downloadCsv } : null;
     await showModal(dialogTitle, dialogMessage, false, csvButton);
 
   } catch (error) {
+    window.__rayConstraintCheckerRunning = false;
     const currentLoading = document.getElementById('ray-custom-loading');
     if (currentLoading) currentLoading.remove();
     console.error(T.fatalConsole, error);
