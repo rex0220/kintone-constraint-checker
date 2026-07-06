@@ -1,0 +1,14 @@
+{
+  "appName": {
+    "message": "kintone Record Constraint Checker",
+    "description": "Extension name"
+  },
+  "appDescription": {
+    "message": "Checks existing kintone app records for missing required fields, number range violations, and text length violations.",
+    "description": "Extension description"
+  },
+  "actionTitle": {
+    "message": "Run kintone Constraint Check",
+    "description": "Tooltip for the toolbar icon"
+  }
+}

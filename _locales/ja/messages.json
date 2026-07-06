@@ -1,0 +1,14 @@
+{
+  "appName": {
+    "message": "kintone レコード制約チェッカー",
+    "description": "拡張機能の名前"
+  },
+  "appDescription": {
+    "message": "kintoneアプリの既存レコードの必須項目・数値上下限・文字数制限エラーをチェックします。",
+    "description": "拡張機能の説明"
+  },
+  "actionTitle": {
+    "message": "kintone 制約チェックを実行",
+    "description": "ツールバーアイコンのツールチップ"
+  }
+}
